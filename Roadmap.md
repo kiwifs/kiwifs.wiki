@@ -12,7 +12,7 @@ Each use case has its own page with: what exists today, what's missing vs. indus
 |----|------|--------|----------|
 | UC-1 | [Agent Task Orchestration](UC-1-Agent-Task-Orchestration) | Active | [`uc:task-orchestration`](https://github.com/kiwifs/kiwifs/labels/uc%3Atask-orchestration) |
 | UC-2 | [Team Wiki](UC-2-Team-Wiki) | Active | [`uc:team-wiki`](https://github.com/kiwifs/kiwifs/labels/uc%3Ateam-wiki) |
-| UC-3 | [Structured Data Query](UC-3-Structured-Data-Query) | Exploring | [`uc:data-query`](https://github.com/kiwifs/kiwifs/labels/uc%3Adata-query) |
+| UC-3 | [Structured Data Query](UC-3-Structured-Data-Query) | Active | [`uc:data-query`](https://github.com/kiwifs/kiwifs/labels/uc%3Adata-query) |
 | UC-4 | [Headless CMS](UC-4-Headless-CMS) | Exploring | [`uc:headless-cms`](https://github.com/kiwifs/kiwifs/labels/uc%3Aheadless-cms) |
 
 **Status legend:** Active = scoped and accepting PRs · Exploring = researching, feedback welcome · Backlog = interesting but not yet scoped
@@ -49,12 +49,12 @@ These are core platform milestones that benefit all use cases. See [`docs/ROADMA
 | Milestone | Key items | Status |
 |-----------|-----------|--------|
 | v0.1 Foundation | REST, UI, git, FTS, protocols, multi-space | ✅ Done |
-| v0.2 Embeddable | MCP server, DQL, memory model | ✅ Done |
+| v0.2 Embeddable | MCP server (65 tools), DQL (20+ functions), memory model | ✅ Done |
 | v0.2 Embeddable | React npm package, pipeline/JS hooks | 🔲 Planned |
-| v0.3 Import/Export | 18 import sources, JSONL/CSV export | ✅ Done |
-| v0.4 Webhooks/Analytics | Content analytics, page views, webhooks | ✅ Done |
+| v0.3 Import/Export | 18 import sources, field mapping, schema inference, sync scheduler, JSONL/CSV export | ✅ Done |
+| v0.4 Webhooks/Analytics | Content analytics, page views, webhooks (HMAC + retry + event types) | ✅ Done |
 | v0.5 Access Control | RBAC, editorial states, retention | 🔲 Planned |
 
 ---
 
-*Last updated: May 2026*
+*Last updated: June 2026*

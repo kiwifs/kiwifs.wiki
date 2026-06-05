@@ -14,14 +14,23 @@ KiwiFS has remarkably strong alignment with the Symphony model:
 |-----------------|-------------------|----------|
 | Issue tracker (Linear) | Markdown files with `workflow` + `state` frontmatter | `internal/workflow/` |
 | Issue states | Workflow state machine (`.kiwi/workflows/*.json`) with states, transitions, WIP limits | `internal/workflow/workflow.go` |
-| Kanban board | Full Kanban UI + inline `` ```kiwi-kanban `` blocks | `ui/src/components/KiwiKanban.tsx` |
-| Task assignment | Claims system with path-level leases | `internal/claims/` |
+| Kanban board | Full Kanban UI + inline `` ```kiwi-kanban `` blocks, blocked-by deps shown | `ui/src/components/KiwiKanban.tsx` |
+| Task assignment | Claims system with path-level leases and TTL auto-expiry | `internal/claims/` |
 | Per-issue workspace | Drafts system (git-branch-based isolation) | `internal/draft/` |
-| Agent tools | 62 MCP tools including `kiwi_workflow_advance`, `kiwi_claim`, `kiwi_draft_*` | `internal/mcpserver/` |
+| Agent tools | 65 MCP tools including `kiwi_task_create`, `kiwi_task_progress`, `kiwi_eligible`, `kiwi_workflow_advance`, `kiwi_claim`, `kiwi_draft_*` | `internal/mcpserver/` |
 | `WORKFLOW.md` | `.kiwi/rules.md` exportable to Cursor/Claude Code/AGENTS.md | `cmd/rules.go` |
-| Task metadata | YAML frontmatter | Every `.md` file |
+| Task metadata | YAML frontmatter with full schema: `assignee`, `priority`, `blocked_by`, `parent`, `artifacts`, `labels`, `due`, `effort` | Every `.md` file |
 | Checklists / subtasks | GFM `- [ ]` checklists | Editor slash commands |
-| Observability | Analytics, audit log, SSE events | `internal/api/` |
+| Task decomposition | `kiwi_task_create` with `parent` frontmatter for child tasks | `internal/mcpserver/task_tools.go` |
+| Blocked-by dependency graph | `blocked_by` frontmatter + `kiwi_eligible` returns only unblocked/unclaimed tasks | `internal/mcpserver/mcpserver.go` |
+| Claim TTL / stall detection | Claims have `expires_at` with time-based auto-release | `internal/claims/store.go` |
+| Artifact linking | `artifacts` frontmatter array on tasks | `internal/mcpserver/task_tools.go` |
+| Progress reporting | `kiwi_task_progress` appends timestamped progress sections to task pages | `internal/mcpserver/task_tools.go` |
+| Multi-agent concurrency | `wip_limit` per state in workflow JSON | `internal/workflow/workflow.go` |
+| Observability | Analytics, audit log, SSE events, execution traces | `internal/api/` |
+| Changes feed | Long-polling `GET /api/kiwi/changes` for real-time updates | `internal/api/handlers_changes.go` |
+| Webhooks on transitions | Event-type-filtered webhooks with HMAC signing and retry | `internal/webhooks/` |
+| Orchestrator protocol | `WORKFLOW.md` template documents full polling→claim→work→advance loop | `internal/workspace/templates/tasks/` |
 
 ## Industry Comparison
 
@@ -40,22 +49,16 @@ KiwiFS has remarkably strong alignment with the Symphony model:
 |-----|-------------------|-------------------|
 | Orchestrator daemon | Polls Linear every 30s, dispatches agents | `kiwifs orchestrate` command that polls workflow boards and spawns agent sessions |
 | Agent runner protocol | Codex app-server JSON-RPC | Integration with Codex app-server, Claude Code, or Cursor SDK |
-| Blocked-by dependency graph | Checks blocker refs before dispatch | `blocked_by` frontmatter with automatic dispatch gating |
-| Agent workspace isolation | Per-issue git worktree | Extend drafts to auto-create per-task branches |
-| Auto-retry / stall detection | Exponential backoff, stall timeouts | Claim TTL with auto-release + retry queue |
-| Task decomposition | Agents create sub-tasks in Linear | MCP tool for creating child pages with `parent` frontmatter |
-| Artifact linking | PRs linked to Linear issues | `artifacts` frontmatter array |
-| Multi-agent concurrency | `max_concurrent_agents`, per-state limits | Configuration in workflow JSON |
-| Progress reporting | Agents comment on issues | Convention for agents to append timestamped progress sections |
+| Auto-retry / escalation | Exponential backoff, stall timeouts | Retry queue with configurable backoff when claim expires without progress |
 
 ## Proposed Milestones
 
-1. **Task primitives** — Standardize task frontmatter schema (`assignee`, `priority`, `due_date`, `blocked_by`, `parent`, `artifacts`). Ship default `.kiwi/workflows/tasks.json` and `.kiwi/templates/task.md`.
-2. **Dependency-aware board** — Extend Kanban UI to grey out blocked tasks. DQL query for ready tasks.
-3. **Claim TTL** — Add expiry to claims. Background goroutine releases expired claims.
+1. ~~**Task primitives**~~ ✅ — Standardized task frontmatter schema shipped. Default `.kiwi/workflows/tasks.json` and templates with `blocked_by`, `parent`, `artifacts`, `priority`, `effort`.
+2. ~~**Dependency-aware board**~~ ✅ — Kanban UI shows blocked tasks. `kiwi_eligible` returns only unblocked/unclaimed tasks ranked by priority.
+3. ~~**Claim TTL**~~ ✅ — Claims have `expires_at`. Expired claims auto-release for other agents.
 4. **`kiwifs orchestrate`** — Long-running daemon: poll workflow board → dispatch agents → monitor progress → restart stalled sessions → advance workflow state.
-5. **Agent progress protocol** — Convention + MCP tool for agents to append timestamped progress sections to task pages.
-6. **Sub-task decomposition** — MCP tool `kiwi_decompose` that creates child pages linked via `parent` frontmatter.
+5. ~~**Agent progress protocol**~~ ✅ — `kiwi_task_progress` MCP tool appends timestamped progress sections.
+6. ~~**Sub-task decomposition**~~ ✅ — `kiwi_task_create` supports `parent` frontmatter for child tasks.
 
 ## Good First Issues
 
