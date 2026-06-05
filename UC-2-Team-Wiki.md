@@ -16,23 +16,14 @@ KiwiFS already functions as a team wiki — wiki links, backlinks, graph view, c
 | Password-protected share links | ✅ | `internal/api/handlers_share.go` |
 | Multi-space (isolated workspaces) | ✅ | `internal/spaces/` |
 | Templates (`.kiwi/templates/`) | ✅ | `cmd/init.go` |
-| Team wiki onboarding template | ✅ | `internal/workspace/templates/wiki/` (welcome, how-we-work, architecture, onboarding, decisions, processes) |
 | Git blame, diff, version history | ✅ | `ui/src/components/KiwiHistory.tsx` |
 | WYSIWYG + source editing | ✅ | `ui/src/components/KiwiEditor.tsx` |
 | Slash commands, ToC, tags | ✅ | `ui/src/components/editor/` |
 | SSE live updates | ✅ | `internal/api/handlers_events.go` |
 | Star, pin, recent pages | ✅ | Client-side localStorage |
 | Content health (stale, orphan, broken links) | ✅ | `internal/janitor/` |
-| MCP tools for agents | ✅ | `internal/mcpserver/` (65 tools) |
+| MCP tools for agents | ✅ | `internal/mcpserver/` (62 tools) |
 | Rules export to Cursor/Claude Code | ✅ | `cmd/rules.go` |
-| Cursor team-wiki skill export | ✅ | `cmd/rules.go` (skill format) |
-| Page watch + webhook notification | ✅ | Watch/unwatch UI + webhook dispatch on changes |
-| Page ordering (drag-and-drop) | ✅ | `order` frontmatter + `ui/src/lib/treeReorder.ts` + `treeOrderPersistence.ts` |
-| Search suggestions ("did you mean") | ✅ | `internal/search/suggest.go` (fuzzy edit-distance matching) |
-| Page status badges | ✅ | `statusBadge` rendering in `KiwiPage.tsx` from frontmatter |
-| Confluence import (hierarchy + macros + attachments) | ✅ | `internal/importer/confluence_api.go` (page tree by stable ID), `confluence_macros.go` (63 macros), attachment import |
-| ETag-based conflict detection | ✅ | `internal/api/handlers_file.go`, `internal/versioning/git.go` |
-| Changes feed (long-polling) | ✅ | `internal/api/handlers_changes.go` |
 
 ## Industry Comparison
 
@@ -44,13 +35,10 @@ KiwiFS already functions as a team wiki — wiki links, backlinks, graph view, c
 | API surface | REST | REST | GraphQL | REST + MCP + NFS + S3 + WebDAV |
 | Self-hosted | ✅ (paid) | ✅ (BSL) | ✅ (AGPL) | ✅ (BSL → Apache) |
 | Git versioning | ❌ | ❌ | Optional | Native (every write) |
-| Agent integration | ❌ | ❌ | ❌ | ✅ (65 MCP tools) |
+| Agent integration | ❌ | ❌ | ❌ | ✅ (62 MCP tools) |
 | Graph / backlinks | Minimal | ❌ | ❌ | Full (2D/3D, communities) |
 | Spaces | ✅ | ✅ (collections) | ❌ | ✅ |
 | Comments | ✅ | ✅ | ❌ | ✅ (inline, anchored) |
-| Page watch + notify | ✅ | ✅ | ❌ | ✅ (watch + webhook) |
-| Page ordering | ✅ | ✅ | ❌ | ✅ (drag-and-drop + frontmatter) |
-| Search suggestions | ✅ | ❌ | ❌ | ✅ (edit-distance fuzzy) |
 
 **KiwiFS's unique positioning:** The only wiki natively accessible to AI agents. A new team member — human or agent — can `kiwifs connect <workspace>` and immediately search, read, and query the entire knowledge base via MCP.
 
@@ -60,16 +48,22 @@ KiwiFS already functions as a team wiki — wiki links, backlinks, graph view, c
 |-----|---------------|
 | Real-time co-editing | Outline's killer feature. Without OT/CRDT, concurrent edits on the same page conflict. |
 | RBAC permissions | Teams need viewer/editor/admin roles per space. (Planned for v0.5) |
+| Notifications (watch pages) | Confluence sends alerts when watched pages update. KiwiFS has SSE but no notification layer. |
+| Page ordering (drag-and-drop) | Confluence/Outline let you reorder pages. KiwiFS tree is filesystem-ordered. |
+| Onboarding template | No "welcome to this workspace" scaffold for new team wikis. |
+| Search suggestions ("did you mean") | Failed search tracking exists but no user-facing suggestions. |
+| Page status badges | Visual indicators for draft/current/archived derived from frontmatter. |
+| Confluence import fidelity | Import exists but loses page tree hierarchy and some macros. |
 | IDE integration | `kiwifs connect` works for MCP, but an inline wiki reader in Cursor/VSCode would be powerful. |
 
 ## Proposed Milestones
 
-1. ~~**Onboarding template**~~ ✅ — Team wiki template shipped with welcome, how-we-work, architecture, onboarding, decisions, processes.
-2. ~~**Watch & notify**~~ ✅ — Page watch/unwatch UI with webhook notification on changes.
-3. ~~**Page ordering**~~ ✅ — `order` frontmatter + drag-and-drop in tree with persistence.
+1. **Onboarding template** — Ship `.kiwi/templates/team-wiki/` with `welcome.md`, `how-we-work.md`, `architecture.md`, `onboarding-checklist.md`. Wire into `kiwifs init --template team-wiki`.
+2. **Watch & notify** — Users "watch" pages/folders. On write events, fire webhook notifications (Slack, email, Discord).
+3. **Page ordering** — `order` frontmatter field + drag-and-drop in tree. Persist order in `.kiwi/order.json`.
 4. **RBAC (v0.5)** — Casbin-based roles: viewer, editor, admin per space. JWT/OIDC identity.
-5. **Conflict-aware editing** — Three-way merge UI on top of existing ETag conflict detection.
-6. **Cursor/VSCode wiki panel** — An extension that surfaces wiki search inline in the IDE.
+5. **Cursor/Codex wiki reader** — A skill that teaches agents to search the team wiki before asking questions.
+6. **Conflict-aware editing** — ETag-based concurrent edit detection + three-way merge UI.
 
 ## Good First Issues
 

@@ -12,22 +12,14 @@ A user wants to import their Firebase database into markdown and query user beha
 |---------|--------|----------|
 | Import from 18+ sources (Firestore, MongoDB, PostgreSQL, MySQL, DynamoDB, Redis, Elasticsearch, CSV, JSON/JSONL, YAML, Excel, etc.) | ✅ | `internal/importer/` |
 | Airbyte protocol support (hundreds more connectors) | ✅ | `internal/importer/airbyte*.go` |
-| DQL with TABLE, LIST, COUNT, WHERE, SORT, GROUP BY, FLATTEN, LIMIT, OFFSET, aggregates | ✅ | `internal/dataview/` |
-| Temporal DQL functions: `now()`, `days_ago()`, `days_since()`, `date()`, `BETWEEN` | ✅ | `internal/dataview/functions.go` |
+| DQL with TABLE, LIST, COUNT, WHERE, SORT, GROUP BY, FLATTEN, aggregates | ✅ | `internal/dataview/` |
 | Full-text search (FTS5/BM25) | ✅ | `internal/search/` |
 | Semantic/vector search (7 backends) | ✅ | `internal/vectorstore/` |
 | Structured frontmatter queries (JSON path filters) | ✅ | `GET /api/kiwi/meta?where=` |
 | Graph queries (backlinks, communities, centrality) | ✅ | `internal/api/handlers_graph.go` |
 | Export to JSONL/CSV/Parquet with embeddings | ✅ | `internal/exporter/` |
-| Import wizard UI with field mapping step | ✅ | `ui/src/components/KiwiImportWizard.tsx` |
-| Field mapping (source→target rename, type coercion, skip) | ✅ | `internal/importer/field_mapping.go` |
-| Schema inference on import (auto-detect types from CSV/JSON) | ✅ | `internal/importer/schema_infer.go`, saves to `.kiwi/schemas/` |
-| Incremental sync / scheduled re-import | ✅ | `internal/importer/sync_scheduler.go` (periodic poll for `sync_enabled` connections) |
-| Computed fields / formulas | ✅ | `internal/views/formulas.go` (+, -, *, /, length, round, if) |
-| Inline `kiwi-chart` blocks | ✅ | `ui/src/components/KiwiChart.tsx` |
-| Saved views (create, execute, refresh, delete) | ✅ | `internal/views/views.go`, MCP `kiwi_views_*` tools |
-| DQL pagination (LIMIT + OFFSET) | ✅ | `internal/dataview/compiler.go` |
-| 20+ DQL functions | ✅ | `lower`, `upper`, `sum`, `average`, `min`, `max`, `default`, `startswith`, `endswith`, `matches`, `join`, `replace`, `substring`, `regextest`, `regexreplace`, `dateformat`, `choice`, `nonnull`, `number`, `string`, `typeof`, `striptime` |
+| Import wizard UI | ✅ | `ui/src/components/KiwiImportWizard.tsx` |
+| Inline `kiwi-chart` blocks | ✅ | `ui/src/components/KiwiPage.tsx` |
 
 ## Why Markdown Query Can Outperform RAG
 
@@ -51,14 +43,20 @@ The [LLM Wiki pattern](https://pasqualepillitteri.it/en/news/1496/rag-llm-wiki-a
 
 | Gap | Why it matters |
 |-----|---------------|
-| Multi-stage aggregation | `COUNT`/`SUM`/`AVG` exist but composable pipelines (funnel, cohort, retention) are missing |
-| Dashboard view | `kiwi-chart` blocks exist but no combined multi-widget dashboard layout |
+| Import field mapping UI | Users need a visual way to map source document fields → frontmatter keys |
+| Incremental sync / CDC | Import is batch-only; user behavior data needs continuous ingestion |
+| Temporal queries in DQL | No `DATE()`, `NOW()`, `DAYS_AGO(n)`, `BETWEEN` for date filtering |
+| Multi-stage aggregation | `COUNT`/`SUM`/`AVG` exist but composable pipelines (funnel, cohort) are missing |
+| Computed fields / formulas | Derived frontmatter fields without duplicating data |
+| Large dataset performance | DQL over 100K+ pages needs pagination, query planning, partitioning |
+| Dashboard view | `kiwi-chart` blocks exist but no combined dashboard view |
+| Schema inference on import | Auto-detect field types from source data |
 
 ## Proposed Milestones
 
-1. ~~**Import mapping wizard**~~ ✅ — Field mapping UI with type coercion and preview.
-2. ~~**Temporal DQL**~~ ✅ — `now()`, `days_ago()`, `days_since()`, `date()`, `BETWEEN`, date arithmetic.
-3. ~~**Incremental import**~~ ✅ — `SyncScheduler` with periodic poll for `sync_enabled` connections.
+1. **Import mapping wizard** — Extend import wizard UI for field mapping, type coercion, preview.
+2. **Temporal DQL** — Date/time functions: `DATE()`, `NOW()`, `DAYS_AGO(n)`, `BETWEEN`, date arithmetic.
+3. **Incremental import** — `--watch` mode for `kiwifs import` that polls for changes (Firestore listeners, PostgreSQL logical replication, CDC via Airbyte).
 4. **Multi-stage aggregation** — Pipeline chaining in DQL, funnel/retention templates.
 5. **Dashboard view** — UI view combining multiple `kiwi-chart` + `kiwi-query` blocks as a single dashboard.
 

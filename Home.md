@@ -13,6 +13,7 @@ KiwiFS is building toward multiple product surfaces that all share the same prim
 - **[UC-2: Team Wiki](UC-2-Team-Wiki)** — self-hosted Confluence/Outline replacement, pluggable into Cursor and Codex
 - **[UC-3: Structured Data Query](UC-3-Structured-Data-Query)** — import databases into markdown and query without RAG
 - **[UC-4: Headless CMS](UC-4-Headless-CMS)** — git-native content API for static sites and apps
+- **[UC-5: Agent Memory](UC-5-Agent-Memory)** — markdown-native memory library for AI agents
 
 ## Contributing
 
