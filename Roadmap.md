@@ -14,7 +14,6 @@ Each use case has its own page with: what exists today, what's missing vs. indus
 | UC-2 | [Team Wiki](UC-2-Team-Wiki) | Active | [`uc:team-wiki`](https://github.com/kiwifs/kiwifs/labels/uc%3Ateam-wiki) |
 | UC-3 | [Structured Data Query](UC-3-Structured-Data-Query) | Exploring | [`uc:data-query`](https://github.com/kiwifs/kiwifs/labels/uc%3Adata-query) |
 | UC-4 | [Headless CMS](UC-4-Headless-CMS) | Exploring | [`uc:headless-cms`](https://github.com/kiwifs/kiwifs/labels/uc%3Aheadless-cms) |
-| UC-5 | [Agent Memory](UC-5-Agent-Memory) | Active | [`uc:agent-memory`](https://github.com/kiwifs/kiwifs/labels/uc%3Aagent-memory) |
 
 **Status legend:** Active = scoped and accepting PRs · Exploring = researching, feedback welcome · Backlog = interesting but not yet scoped
 
@@ -58,4 +57,4 @@ These are core platform milestones that benefit all use cases. See [`docs/ROADMA
 
 ---
 
-*Last updated: June 2026*
+*Last updated: May 2026*

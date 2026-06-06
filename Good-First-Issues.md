@@ -59,22 +59,6 @@ Scoped, beginner-friendly tasks for new contributors. Each issue has:
 | [#138](https://github.com/kiwifs/kiwifs/issues/138) | Add publish status badge component to tree view | Beginner | React/TS |
 | [#139](https://github.com/kiwifs/kiwifs/issues/139) | Add webhook notification flag to `kiwifs export` | Intermediate | Go |
 
-## UC-5: Agent Memory
-
-> Markdown-native memory library for AI agents — data model, query primitives, and lifecycle infrastructure. [Read more →](UC-5-Agent-Memory)
-
-| # | Issue | Difficulty | Area |
-|---|-------|-----------|------|
-| [#252](https://github.com/kiwifs/kiwifs/issues/252) | Document and index `memory_status` frontmatter field | Beginner | Go + Docs |
-| [#253](https://github.com/kiwifs/kiwifs/issues/253) | Add `expires_at` / `ttl` janitor rule for memory expiration | Beginner | Go |
-| [#254](https://github.com/kiwifs/kiwifs/issues/254) | Add `kiwi_remember` MCP tool (write episodic memory with defaults) | Intermediate | Go |
-| [#255](https://github.com/kiwifs/kiwifs/issues/255) | Add `kiwi_forget` MCP tool (mark memory as superseded) | Beginner | Go |
-| [#256](https://github.com/kiwifs/kiwifs/issues/256) | Add `contradicts` frontmatter field indexed as backlinks | Intermediate | Go |
-| [#257](https://github.com/kiwifs/kiwifs/issues/257) | Add `recency_weight` parameter to search API | Intermediate | Go |
-| [#258](https://github.com/kiwifs/kiwifs/issues/258) | Add coverage, freshness, and scope metrics to memory report | Beginner | Go |
-| [#259](https://github.com/kiwifs/kiwifs/issues/259) | Add `scope` filter to search and metadata query endpoints | Intermediate | Go |
-| [#260](https://github.com/kiwifs/kiwifs/issues/260) | Update knowledge template with memory schema and examples | Beginner | Markdown + Go |
-
 ## Cross-Cutting / Infrastructure
 
 > Improvements that benefit all use cases.
